@@ -1,0 +1,43 @@
+# Virtual environment
+.venv/
+
+# Instance folder (SQLite database)
+instance/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment files
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ACL recovery (artefato do ambiente)
+.acl-recovery/
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+# Temporary build/pip/cache directories (not tracked)
+tmp/
+.tmp/
+pytest-cache-files-*
