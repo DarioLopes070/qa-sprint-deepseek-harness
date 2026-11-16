@@ -22,6 +22,8 @@ class DevelopmentConfig(Config):
 class TestingConfig(Config):
     """Configuração de testes."""
     TESTING = True
+    # SQLite em memória: Flask-SQLAlchemy 3.0+ aplica StaticPool e check_same_thread=False automaticamente
+    # create_all/drop_all por teste garante isolamento sem arquivo em disco
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
 
 
