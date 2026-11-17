@@ -6,6 +6,7 @@
 <div class="page-header">
     <h2>{{ test_case.title }}</h2>
     <div class="actions">
+        <a href="{{ url_for('test_runs.new_test_run', project_id=test_case.project_id, tc_id=test_case.id) }}" class="btn btn-primary">Nova Execução</a>
         <a href="{{ url_for('test_cases.edit_test_case', project_id=test_case.project_id, tc_id=test_case.id) }}" class="btn btn-secondary">Editar</a>
         <form method="POST" action="{{ url_for('test_cases.delete_test_case_view', project_id=test_case.project_id, tc_id=test_case.id) }}" class="inline-form" onsubmit="return confirm('Tem certeza que deseja excluir este caso de teste?');">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

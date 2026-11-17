@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Execução de Teste - QA Sprint Harness{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ action }} Execução de Teste</h2>
+    <a href="{{ url_for('test_runs.list_test_runs_view', project_id=project_id, tc_id=tc_id) }}" class="btn btn-secondary">Voltar</a>
+</div>
+
+<form method="POST" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+        <label for="status">Status <span class="required">*</span></label>
+        <select id="status" name="status" required>
+            <option value="" disabled {% if not form.status.data %}selected{% endif %}>Selecione...</option>
+            <option value="passed" {% if form.status.data == 'passed' %}selected{% endif %}>Passed</option>
+            <option value="failed" {% if form.status.data == 'failed' %}selected{% endif %}>Failed</option>
+            <option value="blocked" {% if form.status.data == 'blocked' %}selected{% endif %}>Blocked</option>
+        </select>
+        {% if form.status.errors %}
+            <ul class="errors">
+                {% for error in form.status.errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    <div class="form-group">
+        <label for="observation">Observação</label>
+        <textarea id="observation" name="observation" rows="5" maxlength="65535">{{ form.observation.data or '' }}</textarea>
+        {% if form.observation.errors %}
+            <ul class="errors">
+                {% for error in form.observation.errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    {% if action == "Criar" %}
+    <div class="form-group">
+        <label for="run_at">Data/Hora (UTC)</label>
+        <input type="datetime-local" id="run_at" name="run_at" value="{{ form.run_at.data.strftime('%Y-%m-%dT%H:%M') if form.run_at.data else '' }}">
+        {% if form.run_at.errors %}
+            <ul class="errors">
+                {% for error in form.run_at.errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ action }}</button>
+        <a href="{{ url_for('test_runs.list_test_runs_view', project_id=project_id, tc_id=tc_id) }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

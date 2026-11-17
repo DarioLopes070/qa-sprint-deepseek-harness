@@ -8,6 +8,7 @@ def init_web(app):
     """Registra blueprints, filtros Jinja e proteção CSRF manual."""
     from app.web.routes.projects import projects_bp
     from app.web.routes.test_cases import test_cases_bp
+    from app.web.routes.test_runs import test_runs_bp
     from app.web.filters import fmt_br
 
     # Filtro de datas UTC -> America/Sao_Paulo
@@ -32,3 +33,4 @@ def init_web(app):
     # Registra blueprints
     app.register_blueprint(projects_bp)
     app.register_blueprint(test_cases_bp)
+    app.register_blueprint(test_runs_bp)

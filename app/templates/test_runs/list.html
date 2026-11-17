@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Execuções de Teste - QA Sprint Harness{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Execuções de Teste</h2>
+    <a href="{{ url_for('test_runs.new_test_run', project_id=project_id, tc_id=tc_id) }}" class="btn btn-primary">Nova Execução</a>
+</div>
+
+{% if test_runs %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Status</th>
+            <th>Executado em</th>
+            <th>Observação</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for run in test_runs %}
+        <tr>
+            <td><span class="badge badge-{{ run.status.value }}">{{ run.status.value }}</span></td>
+            <td>{{ run.run_at|fmt_br }}</td>
+            <td>{{ run.observation or '—' }}</td>
+            <td class="actions">
+                <a href="{{ url_for('test_runs.detail_test_run', project_id=project_id, tc_id=tc_id, tr_id=run.id) }}" class="btn btn-sm">Ver</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    <p>Nenhuma execução registrada.</p>
+    <a href="{{ url_for('test_runs.new_test_run', project_id=project_id, tc_id=tc_id) }}" class="btn btn-primary">Criar primeira execução</a>
+</div>
+{% endif %}
+{% endblock %}
