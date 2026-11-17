@@ -32,6 +32,7 @@ from app.services.test_run_service import (
     get_test_run,
     get_test_run_or_404,
     list_test_runs,
+    list_test_runs_for_test_case,
     update_test_run,
     delete_test_run,
 )
@@ -77,6 +78,7 @@ __all__ = [
     "get_test_run",
     "get_test_run_or_404",
     "list_test_runs",
+    "list_test_runs_for_test_case",
     "update_test_run",
     "delete_test_run",
     # Bug

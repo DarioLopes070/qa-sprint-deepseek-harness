@@ -125,6 +125,19 @@ def list_test_runs(test_case_id: Optional[int] = None) -> List[TestRun]:
     return query.order_by(TestRun.run_at.desc()).all()
 
 
+def list_test_runs_for_test_case(test_case_id: int) -> List[TestRun]:
+    """
+    Lista execuções de teste de um caso específico, ordenadas por data decrescente.
+    
+    Args:
+        test_case_id: ID do caso de teste
+        
+    Returns:
+        Lista de execuções de teste ordenadas por run_at decrescente
+    """
+    return TestRun.query.filter_by(test_case_id=test_case_id).order_by(TestRun.run_at.desc()).all()
+
+
 def update_test_run(
     test_run_id: int,
     status: Optional[TestRunStatus] = None,

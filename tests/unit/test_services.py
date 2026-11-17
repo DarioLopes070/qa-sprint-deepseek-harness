@@ -28,6 +28,7 @@ from app.services import (
     get_test_run,
     get_test_run_or_404,
     list_test_runs,
+    list_test_runs_for_test_case,
     update_test_run,
     delete_test_run,
     TestRunNotFoundError,
@@ -531,6 +532,45 @@ class TestTestRunService:
         
         with pytest.raises(TestRunDeletionError, match="não é permitida no MVP"):
             delete_test_run(test_run.id)
+
+    def test_list_test_runs_for_test_case_order_desc(self, db):
+        """list_test_runs_for_test_case retorna execuções ordenadas por run_at desc."""
+        project = create_project("Projeto_trs_order")
+        tc = create_test_case(project.id, "Caso Order", "Passos", "Resultado")
+        # Cria execuções em ordem cronológica (a primeira será a mais antiga)
+        run1 = create_test_run(tc.id, TestRunStatus.PASSED)
+        run2 = create_test_run(tc.id, TestRunStatus.FAILED)
+        run3 = create_test_run(tc.id, TestRunStatus.BLOCKED)
+        
+        runs = list_test_runs_for_test_case(tc.id)
+        
+        assert len(runs) == 3
+        # Deve vir em ordem decrescente (mais recente primeiro)
+        assert runs[0].id == run3.id
+        assert runs[1].id == run2.id
+        assert runs[2].id == run1.id
+        assert runs[0].run_at >= runs[1].run_at >= runs[2].run_at
+
+    def test_list_test_runs_for_test_case_empty(self, db):
+        """list_test_runs_for_test_case retorna lista vazia para caso sem execuções."""
+        project = create_project("Projeto_trs_empty")
+        tc = create_test_case(project.id, "Caso Vazio", "Passos", "Resultado")
+        
+        runs = list_test_runs_for_test_case(tc.id)
+        
+        assert runs == []
+
+    def test_test_run_repr_no_nameerror(self, db):
+        """__repr__ de TestRun não levanta NameError (usa self.run_at e self.status.value)."""
+        project = create_project("Projeto_trs_repr")
+        tc = create_test_case(project.id, "Caso Repr", "Passos", "Resultado")
+        run = create_test_run(tc.id, TestRunStatus.PASSED)
+        
+        # Apenas avalia o repr; se houver NameError, o teste falha
+        repr_str = repr(run)
+        assert "TestRun" in repr_str
+        assert "passed" in repr_str
+        assert str(run.run_at.isoformat()) in repr_str or str(run.run_at) in repr_str
 
 
 class TestBugService:

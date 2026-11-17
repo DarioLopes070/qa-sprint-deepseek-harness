@@ -21,5 +21,8 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 addopts = "-ra -q"
+filterwarnings = [
+    "ignore::pytest.PytestCollectionWarning",
+]
 [tool.setuptools.packages.find]
 include = ["app*"]
