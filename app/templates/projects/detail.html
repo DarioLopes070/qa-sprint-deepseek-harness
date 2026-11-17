@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} - QA Sprint Harness{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ project.name }}</h2>
+    <div class="actions">
+        <a href="{{ url_for('projects.edit_project', project_id=project.id) }}" class="btn btn-secondary">Editar</a>
+        <form method="POST" action="{{ url_for('projects.delete_project_view', project_id=project.id) }}" class="inline-form" onsubmit="return confirm('Tem certeza que deseja excluir este projeto?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">Excluir</button>
+        </form>
+    </div>
+</div>
+
+<dl class="detail">
+    <dt>Descrição</dt>
+    <dd>{{ project.description or '—' }}</dd>
+
+    <dt>Criado em</dt>
+    <dd>{{ project.created_at|fmt_br }}</dd>
+
+    <dt>Atualizado em</dt>
+    <dd>{{ project.updated_at|fmt_br }}</dd>
+</dl>
+
+<div class="back-link">
+    <a href="{{ url_for('projects.list_projects_view') }}">← Voltar à lista</a>
+</div>
+{% endblock %}

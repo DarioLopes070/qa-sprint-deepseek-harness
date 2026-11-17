@@ -1,6 +1,7 @@
 """Serviços para o modelo Project."""
 
 from typing import Optional, List
+from sqlalchemy.exc import IntegrityError
 from app.extensions import db
 from app.models import Project
 from app.validators import (
@@ -50,7 +51,11 @@ def create_project(name: str, description: Optional[str] = None) -> Project:
     )
     
     db.session.add(project)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        raise
     
     return project
 
@@ -97,7 +102,7 @@ def list_projects() -> List[Project]:
     return Project.query.order_by(Project.name).all()
 
 
-def update_project(project_id: int, name: Optional[str] = None, description: Optional[str] = None) -> Project:
+def update_project(project_id: int, name: Optional[str] = None, description: Optional[str] = None, clear_description: bool = False) -> Project:
     """
     Atualiza um projeto existente.
     
@@ -105,6 +110,7 @@ def update_project(project_id: int, name: Optional[str] = None, description: Opt
         project_id: ID do projeto
         name: Novo nome (opcional)
         description: Nova descrição (opcional)
+        clear_description: Se True, limpa a descrição (grave None)
         
     Returns:
         Project atualizado
@@ -114,17 +120,32 @@ def update_project(project_id: int, name: Optional[str] = None, description: Opt
         ProjectValidationError: Se dados inválidos
         IntegrityError: Se nome duplicado
     """
+    from app.validators import validate_project_name, validate_project_description
+    
+    # Validação antecipada de campos fornecidos
+    if name is not None:
+        validated_name = validate_project_name(name)
+    if description is not None or clear_description:
+        if clear_description:
+            validated_desc = None
+        else:
+            validated_desc = validate_project_description(description)
+    
     project = get_project_or_404(project_id)
     
     if name is not None:
-        validated_name = validate_project_data(name, project.description)["name"]
         project.name = validated_name
     
-    if description is not None:
-        validated_desc = validate_project_data(project.name, description)["description"]
+    if clear_description:
+        project.description = None
+    elif description is not None:
         project.description = validated_desc
     
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        raise
     
     return project
 

@@ -145,6 +145,65 @@ class TestProjectService:
         with pytest.raises(IntegrityError):
             update_project(project2.id, name="Projeto 1_ps10")
 
+    def test_update_project_description_too_long(self, db):
+        """Test que valida descrição antes de atribuir, evitando estado parcial."""
+        project = create_project("Projeto_desc_too_long_ps10")
+        original_name = project.name
+        
+        with pytest.raises(ProjectValidationError, match="exceder"):
+            update_project(project.id, description="A" * 65536)
+        
+        # Confirma nome inalterado e sessão utilizável
+        refreshed = get_project(project.id)
+        assert refreshed.name == original_name
+
+    def test_update_project_atomicity_name_and_long_description(self, db):
+        """update_project com name novo + description de 65536 chars na mesma chamada.
+        Espera ProjectValidationError; nome persistido continua o original.
+        Usa expire para garantir leitura do banco, não do identity map."""
+        project = create_project("Projeto Original_atomic1")
+        original_name = project.name
+        
+        with pytest.raises(ProjectValidationError, match="exceder"):
+            update_project(
+                project.id,
+                name="Nome Que Não Deve Persistir",
+                description="A" * 65536
+            )
+        
+        # Expire a instância para forçar SELECT no banco
+        db.session.expire(project)
+        refreshed = get_project(project.id)
+        assert refreshed.name == original_name
+
+    def test_create_project_duplicate_then_session_usable(self, db):
+        """create_project duplicado: guarda primeiro objeto, espera IntegrityError,
+        depois consulta get_project(first.id) SEM rollback no teste."""
+        first = create_project("Projeto Duplicado_session1")
+        first_id = first.id
+        
+        with pytest.raises(IntegrityError):
+            create_project("Projeto Duplicado_session1")
+        
+        # SEM db.session.rollback() — o service (Contrato A1) já fez rollback
+        found = get_project(first_id)
+        assert found is not None
+        assert found.name == "Projeto Duplicado_session1"
+
+    def test_update_project_duplicate_then_session_usable(self, db):
+        """update_project duplicado: mesmo padrão, usando id retornado, sem rollback no teste."""
+        create_project("Projeto 1_session2")
+        project2 = create_project("Projeto 2_session2")
+        project2_id = project2.id
+        
+        with pytest.raises(IntegrityError):
+            update_project(project2_id, name="Projeto 1_session2")
+        
+        # SEM db.session.rollback() — o service (Contrato A1) já fez rollback
+        refreshed = get_project(project2_id)
+        assert refreshed is not None
+        assert refreshed.name == "Projeto 2_session2"
+
     def test_delete_project_valid(self, db):
         project = create_project("Projeto para Excluir_ps11")
         delete_project(project.id)
