@@ -7,6 +7,7 @@ import secrets
 def init_web(app):
     """Registra blueprints, filtros Jinja e proteção CSRF manual."""
     from app.web.routes.projects import projects_bp
+    from app.web.routes.test_cases import test_cases_bp
     from app.web.filters import fmt_br
 
     # Filtro de datas UTC -> America/Sao_Paulo
@@ -28,5 +29,6 @@ def init_web(app):
         if "csrf_token" not in session:
             session["csrf_token"] = secrets.token_urlsafe(32)
 
-    # Registra blueprint
+    # Registra blueprints
     app.register_blueprint(projects_bp)
+    app.register_blueprint(test_cases_bp)

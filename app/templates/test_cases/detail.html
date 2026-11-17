@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{{ test_case.title }} - QA Sprint Harness{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ test_case.title }}</h2>
+    <div class="actions">
+        <a href="{{ url_for('test_cases.edit_test_case', project_id=test_case.project_id, tc_id=test_case.id) }}" class="btn btn-secondary">Editar</a>
+        <form method="POST" action="{{ url_for('test_cases.delete_test_case_view', project_id=test_case.project_id, tc_id=test_case.id) }}" class="inline-form" onsubmit="return confirm('Tem certeza que deseja excluir este caso de teste?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">Excluir</button>
+        </form>
+    </div>
+</div>
+
+<div class="detail-section">
+    <h3>Passos</h3>
+    <pre>{{ test_case.steps }}</pre>
+</div>
+
+<div class="detail-section">
+    <h3>Resultado Esperado</h3>
+    <pre>{{ test_case.expected_result }}</pre>
+</div>
+
+<div class="detail-section">
+    <h3>Metadados</h3>
+    <p><strong>Projeto:</strong> <a href="{{ url_for('projects.detail_project', project_id=test_case.project_id) }}">{{ test_case.project.name }}</a></p>
+    <p><strong>Criado em:</strong> {{ test_case.created_at|fmt_br }}</p>
+    <p><strong>Atualizado em:</strong> {{ test_case.updated_at|fmt_br }}</p>
+</div>
+
+<div class="detail-section">
+    <h3>Execuções de Teste ({{ test_runs|length }})</h3>
+    {% if test_runs %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Status</th>
+                <th>Executado em</th>
+                <th>Observação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for run in test_runs %}
+            <tr>
+                <td><span class="badge badge-{{ run.status.value }}">{{ run.status.value }}</span></td>
+                <td>{{ run.run_at|fmt_br }}</td>
+                <td>{{ run.observation or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Nenhuma execução registrada.</p>
+    {% endif %}
+</div>
+{% endblock %}

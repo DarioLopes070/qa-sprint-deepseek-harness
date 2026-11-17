@@ -1,0 +1,1 @@
+"""Utilitários web compartilhados."""

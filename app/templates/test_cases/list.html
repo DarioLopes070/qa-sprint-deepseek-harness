@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Casos de Teste - QA Sprint Harness{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Casos de Teste</h2>
+    <a href="{{ url_for('test_cases.new_test_case', project_id=project_id) }}" class="btn btn-primary">Novo Caso</a>
+</div>
+
+{% if cases %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Passos</th>
+            <th>Criado em</th>
+            <th>Atualizado em</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for tc in cases %}
+        <tr>
+            <td>{{ tc.title }}</td>
+            <td>{{ tc.steps }}</td>
+            <td>{{ tc.created_at|fmt_br }}</td>
+            <td>{{ tc.updated_at|fmt_br }}</td>
+            <td class="actions">
+                <a href="{{ url_for('test_cases.detail_test_case', project_id=project_id, tc_id=tc.id) }}" class="btn btn-sm">Ver</a>
+                <a href="{{ url_for('test_cases.edit_test_case', project_id=project_id, tc_id=tc.id) }}" class="btn btn-sm">Editar</a>
+                <form method="POST" action="{{ url_for('test_cases.delete_test_case_view', project_id=project_id, tc_id=tc.id) }}" class="inline-form" onsubmit="return confirm('Tem certeza que deseja excluir este caso de teste?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    <p>Nenhum caso de teste cadastrado.</p>
+    <a href="{{ url_for('test_cases.new_test_case', project_id=project_id) }}" class="btn btn-primary">Criar primeiro caso</a>
+</div>
+{% endif %}
+{% endblock %}
