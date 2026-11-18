@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Bug - QA Sprint Harness{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ action }} Bug</h2>
+</div>
+
+<form method="POST" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+        <label for="title">Título <span class="required">*</span></label>
+        <input type="text" id="title" name="title" value="{{ form.title.data or '' }}" maxlength="200" required>
+        {% if form.title.errors %}
+            <ul class="errors">
+                {% for error in form.title.errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    <div class="form-group">
+        <label for="description">Descrição</label>
+        <textarea id="description" name="description" rows="5">{{ form.description.data or '' }}</textarea>
+        {% if form.description.errors %}
+            <ul class="errors">
+                {% for error in form.description.errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    <div class="form-group">
+        <label for="severity">Severidade <span class="required">*</span></label>
+        <select id="severity" name="severity" required>
+            <option value="">Selecione...</option>
+            {% for choice in form.severity.choices %}
+            <option value="{{ choice.value }}" {% if form.severity.data == choice.value %}selected{% endif %}>{{ choice.label }}</option>
+            {% endfor %}
+        </select>
+        {% if form.severity.errors %}
+            <ul class="errors">
+                {% for error in form.severity.errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    <div class="form-group">
+        <label for="status">Status <span class="required">*</span></label>
+        <select id="status" name="status" required>
+            <option value="">Selecione...</option>
+            {% for choice in form.status.choices %}
+            <option value="{{ choice.value }}" {% if form.status.data == choice.value %}selected{% endif %}>{{ choice.label }}</option>
+            {% endfor %}
+        </select>
+        {% if form.status.errors %}
+            <ul class="errors">
+                {% for error in form.status.errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ action }}</button>
+        <a href="{{ url_for('bugs.list_bugs_view', project_id=project_id) }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Bugs do Projeto - QA Sprint Harness{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Bugs</h2>
+    <div class="actions">
+        <a href="{{ url_for('bugs.new_bug', project_id=project_id) }}" class="btn btn-primary">Novo Bug</a>
+        <a href="{{ url_for('projects.detail_project', project_id=project_id) }}" class="btn btn-secondary">Voltar ao Projeto</a>
+    </div>
+</div>
+
+{% if bugs %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Severidade</th>
+            <th>Status</th>
+            <th>Criado em</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for bug in bugs %}
+        <tr>
+            <td>{{ bug.id }}</td>
+            <td>{{ bug.title }}</td>
+            <td><span class="badge badge-{{ bug.severity.value }}">{{ bug.severity.name }}</span></td>
+            <td><span class="badge badge-{{ bug.status.value }}">{{ bug.status.name.replace('_', ' ') }}</span></td>
+            <td>{{ bug.created_at|fmt_br }}</td>
+            <td>
+                <a href="{{ url_for('bugs.detail_bug', project_id=project_id, bug_id=bug.id) }}" class="btn btn-sm btn-secondary">Ver</a>
+                <a href="{{ url_for('bugs.edit_bug', project_id=project_id, bug_id=bug.id) }}" class="btn btn-sm btn-secondary">Editar</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Nenhum bug cadastrado neste projeto.</p>
+{% endif %}
+
+<div class="back-link">
+    <a href="{{ url_for('projects.detail_project', project_id=project_id) }}">← Voltar ao Projeto</a>
+</div>
+{% endblock %}

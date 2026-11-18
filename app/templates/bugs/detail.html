@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{{ bug.title }} - QA Sprint Harness{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ bug.title }}</h2>
+    <div class="actions">
+        <a href="{{ url_for('bugs.edit_bug', project_id=project_id, bug_id=bug.id) }}" class="btn btn-secondary">Editar</a>
+        <a href="{{ url_for('bugs.list_bugs_view', project_id=project_id) }}" class="btn btn-secondary">Voltar à Lista</a>
+    </div>
+</div>
+
+<dl class="detail">
+    <dt>Severidade</dt>
+    <dd><span class="badge badge-{{ bug.severity.value }}">{{ bug.severity.name }}</span></dd>
+
+    <dt>Status</dt>
+    <dd><span class="badge badge-{{ bug.status.value }}">{{ bug.status.name.replace('_', ' ') }}</span></dd>
+
+    <dt>Descrição</dt>
+    <dd>{{ bug.description or '—' }}</dd>
+
+    <dt>Criado em</dt>
+    <dd>{{ bug.created_at|fmt_br }}</dd>
+
+    <dt>Atualizado em</dt>
+    <dd>{{ bug.updated_at|fmt_br }}</dd>
+</dl>
+
+<div class="back-link">
+    <a href="{{ url_for('bugs.list_bugs_view', project_id=project_id) }}">← Voltar à Lista</a>
+</div>
+{% endblock %}
