@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - QA Sprint Harness{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Dashboard</h2>
+</div>
+
+<!-- Filtros -->
+<form method="GET" class="filters-form">
+    <div class="filter-group">
+        <label for="project_id">Projeto</label>
+        <select id="project_id" name="project_id">
+            <option value="">Todos</option>
+            {% for p in all_projects %}
+            <option value="{{ p.id }}" {% if project and project.id == p.id %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="severity">Severidade (Bugs)</label>
+        <select id="severity" name="severity">
+            <option value="">Todas</option>
+            <option value="low" {% if severity == "low" %}selected{% endif %}>Low</option>
+            <option value="medium" {% if severity == "medium" %}selected{% endif %}>Medium</option>
+            <option value="high" {% if severity == "high" %}selected{% endif %}>High</option>
+            <option value="critical" {% if severity == "critical" %}selected{% endif %}>Critical</option>
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="status">Status (Bugs)</label>
+        <select id="status" name="status">
+            <option value="">Todos</option>
+            <option value="open" {% if status == "open" %}selected{% endif %}>Open</option>
+            <option value="in_progress" {% if status == "in_progress" %}selected{% endif %}>In Progress</option>
+            <option value="resolved" {% if status == "resolved" %}selected{% endif %}>Resolved</option>
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="run_status">Status (Execuções)</label>
+        <select id="run_status" name="run_status">
+            <option value="">Todos</option>
+            <option value="passed" {% if run_status == "passed" %}selected{% endif %}>Passed</option>
+            <option value="failed" {% if run_status == "failed" %}selected{% endif %}>Failed</option>
+            <option value="blocked" {% if run_status == "blocked" %}selected{% endif %}>Blocked</option>
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a href="{{ url_for('dashboard.dashboard_view') }}" class="btn btn-secondary">Limpar</a>
+    </div>
+</form>
+
+<!-- Métricas -->
+<div class="metrics-grid">
+    <!-- Totais Globais -->
+    <div class="metric-card total">
+        <h3>Total de Projetos</h3>
+        <div class="metric-value" data-metric="total_projects" data-value="{{ total_projects }}">{{ total_projects }}</div>
+    </div>
+    <div class="metric-card total">
+        <h3>Total de Casos</h3>
+        <div class="metric-value" data-metric="total_test_cases" data-value="{{ total_test_cases }}">{{ total_test_cases }}</div>
+    </div>
+    <div class="metric-card total">
+        <h3>Total de Execuções</h3>
+        <div class="metric-value" data-metric="total_test_runs" data-value="{{ total_test_runs }}">{{ total_test_runs }}</div>
+    </div>
+    <div class="metric-card total">
+        <h3>Total de Bugs</h3>
+        <div class="metric-value" data-metric="total_bugs" data-value="{{ total_bugs }}">{{ total_bugs }}</div>
+    </div>
+
+    <!-- Distribuições -->
+    <div class="metric-card distribution">
+        <h3>Execuções por Status</h3>
+        <div class="distribution" data-distribution="test_runs_by_status">
+            <div class="bucket" data-bucket="passed">
+                <span class="bucket-label">Passed</span>
+                <span class="bucket-value" data-value="{{ runs_by_status.get('passed', 0) }}">{{ runs_by_status.get('passed', 0) }}</span>
+            </div>
+            <div class="bucket" data-bucket="failed">
+                <span class="bucket-label">Failed</span>
+                <span class="bucket-value" data-value="{{ runs_by_status.get('failed', 0) }}">{{ runs_by_status.get('failed', 0) }}</span>
+            </div>
+            <div class="bucket" data-bucket="blocked">
+                <span class="bucket-label">Blocked</span>
+                <span class="bucket-value" data-value="{{ runs_by_status.get('blocked', 0) }}">{{ runs_by_status.get('blocked', 0) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="metric-card distribution">
+        <h3>Bugs por Severidade</h3>
+        <div class="distribution" data-distribution="bugs_by_severity">
+            <div class="bucket" data-bucket="low">
+                <span class="bucket-label">Low</span>
+                <span class="bucket-value" data-value="{{ bugs_by_severity.get('low', 0) }}">{{ bugs_by_severity.get('low', 0) }}</span>
+            </div>
+            <div class="bucket" data-bucket="medium">
+                <span class="bucket-label">Medium</span>
+                <span class="bucket-value" data-value="{{ bugs_by_severity.get('medium', 0) }}">{{ bugs_by_severity.get('medium', 0) }}</span>
+            </div>
+            <div class="bucket" data-bucket="high">
+                <span class="bucket-label">High</span>
+                <span class="bucket-value" data-value="{{ bugs_by_severity.get('high', 0) }}">{{ bugs_by_severity.get('high', 0) }}</span>
+            </div>
+            <div class="bucket" data-bucket="critical">
+                <span class="bucket-label">Critical</span>
+                <span class="bucket-value" data-value="{{ bugs_by_severity.get('critical', 0) }}">{{ bugs_by_severity.get('critical', 0) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="metric-card distribution">
+        <h3>Bugs por Status</h3>
+        <div class="distribution" data-distribution="bugs_by_status">
+            <div class="bucket" data-bucket="open">
+                <span class="bucket-label">Open</span>
+                <span class="bucket-value" data-value="{{ bugs_by_status.get('open', 0) }}">{{ bugs_by_status.get('open', 0) }}</span>
+            </div>
+            <div class="bucket" data-bucket="in_progress">
+                <span class="bucket-label">In Progress</span>
+                <span class="bucket-value" data-value="{{ bugs_by_status.get('in_progress', 0) }}">{{ bugs_by_status.get('in_progress', 0) }}</span>
+            </div>
+            <div class="bucket" data-bucket="resolved">
+                <span class="bucket-label">Resolved</span>
+                <span class="bucket-value" data-value="{{ bugs_by_status.get('resolved', 0) }}">{{ bugs_by_status.get('resolved', 0) }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

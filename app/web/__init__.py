@@ -10,6 +10,7 @@ def init_web(app):
     from app.web.routes.test_cases import test_cases_bp
     from app.web.routes.test_runs import test_runs_bp
     from app.web.routes.bugs import bugs_bp
+    from app.web.routes.dashboard import dashboard_bp
     from app.web.filters import fmt_br
 
     # Filtro de datas UTC -> America/Sao_Paulo
@@ -36,3 +37,4 @@ def init_web(app):
     app.register_blueprint(test_cases_bp)
     app.register_blueprint(test_runs_bp)
     app.register_blueprint(bugs_bp)
+    app.register_blueprint(dashboard_bp)
