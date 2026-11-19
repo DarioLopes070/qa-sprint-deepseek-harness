@@ -7,10 +7,11 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <a href="#main" class="skip-link">Pular para conteúdo principal</a>
     <header class="header">
         <div class="container">
             <h1><a href="{{ url_for('projects.list_projects_view') }}">QA Sprint Harness</a></h1>
-            <nav>
+            <nav aria-label="Navegação principal">
                 <a href="{{ url_for('projects.list_projects_view') }}">Projetos</a>
                 <a href="{{ url_for('dashboard.dashboard_view') }}">Dashboard</a>
                 <a href="{{ url_for('projects.new_project') }}">Novo Projeto</a>
@@ -18,7 +19,7 @@
         </div>
     </header>
 
-    <main class="container">
+    <main id="main" class="container">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 <div class="flash-messages">
