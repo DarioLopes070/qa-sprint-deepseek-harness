@@ -5,7 +5,9 @@
 {% block content %}
 <div class="page-header">
     <h2>Projetos</h2>
+    {% if projects %}
     <a href="{{ url_for('projects.new_project') }}" class="btn btn-primary">Novo Projeto</a>
+    {% endif %}
 </div>
 
 {% if projects %}

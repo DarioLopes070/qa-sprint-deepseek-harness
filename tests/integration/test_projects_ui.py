@@ -51,6 +51,27 @@ class TestProjectsList:
         # Ordem alfabética
         assert response.data.index(b"Projeto Alpha") < response.data.index(b"Projeto Beta")
 
+    def test_list_projects_empty_new_project_links(self, client):
+        """Lista vazia: contém 'Criar primeiro projeto' e exatamente 2 links para novo projeto (menu + estado vazio)."""
+        response = client.get("/projects/")
+        assert response.status_code == 200
+        assert b"Criar primeiro projeto" in response.data
+        # Conta links para a rota de novo projeto (href="/projects/novo")
+        novo_projeto_links = response.data.count(b'href="/projects/novo"')
+        assert novo_projeto_links == 2, f"Esperado 2 links para /projects/novo, encontrado {novo_projeto_links}"
+
+    def test_list_projects_with_data_new_project_links(self, client, db):
+        """Lista com projetos: não contém 'Criar primeiro projeto' e exatamente 2 links para novo projeto (menu + cabeçalho)."""
+        create_project("Projeto Alpha", "Descrição A")
+        create_project("Projeto Beta", "Descrição B")
+
+        response = client.get("/projects/")
+        assert response.status_code == 200
+        assert b"Criar primeiro projeto" not in response.data
+        # Conta links para a rota de novo projeto (href="/projects/novo")
+        novo_projeto_links = response.data.count(b'href="/projects/novo"')
+        assert novo_projeto_links == 2, f"Esperado 2 links para /projects/novo, encontrado {novo_projeto_links}"
+
 
 class TestProjectCreate:
     """Testes de criação de projeto."""
