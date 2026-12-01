@@ -2,6 +2,8 @@
 
 from wtforms import Form, SelectField, TextAreaField, DateTimeLocalField
 from wtforms.validators import DataRequired, Optional, Length
+from wtforms.fields import SelectChoice
+from app.models import TestRunStatus
 
 
 class TestRunForm(Form):
@@ -9,7 +11,10 @@ class TestRunForm(Form):
 
     status = SelectField(
         "Status",
-        choices=[("passed", "Passed"), ("failed", "Failed"), ("blocked", "Blocked")],
+        choices=[
+            SelectChoice(value=e.value, label=e.name.capitalize())
+            for e in TestRunStatus
+        ],
         validators=[DataRequired(message="Status é obrigatório")],
     )
     observation = TextAreaField(
